@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 10
     env:
       DISABLE_TELEMETRY: "1"
-      DISABLE_ERROR_shisan12323/aitmpl-social-mcp-contributionRTING: "1"
+      DISABLE_ERROR_REPORTING: "1"
     steps:
       - name: Checkout exact public contribution
         run: |
@@ -23,6 +23,7 @@ jobs:
         run: |
           node --version
           npm install --prefix "$RUNNER_TEMP/validator" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code@2.1.335
+          node "$RUNNER_TEMP/validator/node_modules/@anthropic-ai/claude-code/install.cjs"
           echo "$RUNNER_TEMP/validator/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Validate one MCP component
         run: |
