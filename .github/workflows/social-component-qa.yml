@@ -1,0 +1,35 @@
+name: Social MCP component QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DISABLE_TELEMETRY: "1"
+      DISABLE_ERROR_shisan12323/aitmpl-social-mcp-contributionRTING: "1"
+    steps:
+      - name: Checkout exact public contribution
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/shisan12323/aitmpl-social-mcp-contribution.git candidate
+          cd candidate
+          git sparse-checkout init --cone
+          git sparse-checkout set scripts cli-tool/components/mcps/web-data
+          git checkout 521e3783d472de70039db1f3f827c11354bc6655
+          test "$(git rev-parse HEAD)" = "521e3783d472de70039db1f3f827c11354bc6655"
+      - name: Install pinned official validator
+        run: |
+          node --version
+          npm install --prefix "$RUNNER_TEMP/validator" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code@2.1.335
+          echo "$RUNNER_TEMP/validator/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Validate one MCP component
+        run: |
+          cd candidate
+          claude --version
+          printf '%s\n' 'mcps/web-data/socialmediascraper-local.json' > changed.txt
+          python3 scripts/validate_components.py --changed changed.txt --strict --report component-validation.json
+          cat component-validation.json
+          python3 scripts/mcp_versions.py check cli-tool/components/mcps/web-data/socialmediascraper-local.json
+          python3 -m unittest scripts/test_mcp_versions.py
