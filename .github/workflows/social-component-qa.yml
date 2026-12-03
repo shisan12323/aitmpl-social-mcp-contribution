@@ -29,8 +29,10 @@ jobs:
         run: |
           cd candidate
           claude --version
-          printf '%s\n' 'mcps/web-data/socialmediascraper-local.json' > changed.txt
-          python3 scripts/validate_components.py --changed changed.txt --strict --report component-validation.json
+          printf '%s\n' 'cli-tool/components/mcps/web-data/socialmediascraper-local.json' > changed.txt
+          python3 scripts/validate_components.py --changed changed.txt --strict --report component-validation.json > component-validation.log
+          cat component-validation.log
+          grep -F "validated 1 components: 0 with errors, 0 with warnings only" component-validation.log
           cat component-validation.json
           python3 scripts/mcp_versions.py check cli-tool/components/mcps/web-data/socialmediascraper-local.json
           python3 -m unittest scripts/test_mcp_versions.py
